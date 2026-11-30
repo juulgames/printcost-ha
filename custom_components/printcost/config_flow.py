@@ -3,6 +3,8 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from .const import DOMAIN, DEFAULT_SETTINGS
 
+PRINTERS = ["Bambu Lab P1S", "Bambu Lab P1P", "Bambu Lab X1 Carbon", "Bambu Lab A1", "Bambu Lab A1 mini", "Other / custom"]
+
 class PrintCostConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -15,6 +17,7 @@ class PrintCostConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title="PrintCost", data={}, options=user_input)
 
         schema = vol.Schema({
+            vol.Required("printer_model", default=DEFAULT_SETTINGS["printer_model"]): vol.In(PRINTERS),
             vol.Required("electricity_price_per_kwh", default=DEFAULT_SETTINGS["electricity_price_per_kwh"]): vol.All(vol.Coerce(float), vol.Range(min=0)),
             vol.Required("printer_power_w", default=DEFAULT_SETTINGS["printer_power_w"]): vol.All(vol.Coerce(float), vol.Range(min=0)),
             vol.Required("filament_price_per_kg", default=DEFAULT_SETTINGS["filament_price_per_kg"]): vol.All(vol.Coerce(float), vol.Range(min=0)),
@@ -39,7 +42,10 @@ class PrintCostOptionsFlow(config_entries.OptionsFlow):
             return self.async_create_entry(title="", data=user_input)
         current = {**DEFAULT_SETTINGS, **self.config_entry.options}
         schema = vol.Schema({
-            vol.Required(k, default=v): vol.All(vol.Coerce(float), vol.Range(min=0, max=99.9 if k in ("failure_rate_percent","target_margin_percent") else 1000000))
-            for k, v in current.items()
+            vol.Required("printer_model", default=current["printer_model"]): vol.In(PRINTERS),
+            **{
+                vol.Required(k, default=v): vol.All(vol.Coerce(float), vol.Range(min=0, max=99.9 if k in ("failure_rate_percent","target_margin_percent") else 1000000))
+                for k, v in current.items() if k != "printer_model"
+            }
         })
         return self.async_show_form(step_id="init", data_schema=schema)
