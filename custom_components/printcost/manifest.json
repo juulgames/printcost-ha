@@ -1,0 +1,10 @@
+{
+  "domain": "printcost",
+  "name": "PrintCost",
+  "version": "0.1.0",
+  "documentation": "https://github.com/juulgames/printcost-ha",
+  "issue_tracker": "https://github.com/juulgames/printcost-ha/issues",
+  "codeowners": ["@juulgames"],
+  "config_flow": true,
+  "iot_class": "local_push"
+}
